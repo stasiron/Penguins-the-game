@@ -148,5 +148,102 @@ static void generate_ice(Board *board){
 				board->fields[i][j+add_c].fish=temp;
 			}
 		}//*/
+		
+	Board *board_create(int rows, int cols)
+	{
+		Board *board = malloc(sizeof(Board));
+		if (board == NULL)
+			return NULL;                                   // not enough memory
+
+		board->rows = rows;
+		board->cols = cols;
+
+		board->fields = malloc(rows * sizeof(Field *));   // array of pointers to rows
+		if (board->fields == NULL)
+		{
+			free(board);
+			return NULL;
+		}
+
+		for (int r = 0; r < rows; r++)
+		{
+			board->fields[r] = calloc(cols, sizeof(Field)); // one row, all fields "00"
+			if (board->fields[r] == NULL)
+			{
+				for (int i = 0; i < r; i++)                 // free what was already created
+					free(board->fields[i]);
+				free(board->fields);
+				free(board);
+				return NULL;
+			}
+		}
+		return board;
+	}
+
+	void board_fill_random(Board *board)
+	{
+		srand(time(NULL));                                 // different board in every game
+		generate_ice(board);
+
+		// every ice floe (-1) gets 1, 2 or 3 fish
+		for (int r = 0; r < board->rows; r++)
+			for (int c = 0; c < board->cols; c++)
+				if (board->fields[r][c].fish == -1)
+					board->fields[r][c].fish = random_int(3) + 1;
+	}
+
+	void board_free(Board *board)
+	{
+		if (board == NULL)
+			return;
+		for (int r = 0; r < board->rows; r++)
+			free(board->fields[r]);                        // 1. every row
+		free(board->fields);                               // 2. the array of row pointers
+		free(board);                                       // 3. the struct itself
+	}
+
+	int board_is_inside(const Board *board, int row, int col)
+	{
+		return row >= 0 && row < board->rows
+			&& col >= 0 && col < board->cols;
+	}
+
+	int board_get_fish(const Board *board, int row, int col)
+	{
+		if (!board_is_inside(board, row, col))
+			return 0;                                      // outside the board = like water
+		return board->fields[row][col].fish;
+	}
+
+	int board_get_player(const Board *board, int row, int col)
+	{
+		if (!board_is_inside(board, row, col))
+			return 0;
+		return board->fields[row][col].player;
+	}
+
+	void board_set_player(Board *board, int row, int col, int player)
+	{
+		if (!board_is_inside(board, row, col))
+			return;
+		board->fields[row][col].player = player;           // 0 = remove the penguin
+	}
+
+	int board_take_fish(Board *board, int row, int col)
+	{
+		if (!board_is_inside(board, row, col))
+			return 0;
+		int fish = board->fields[row][col].fish;           // remember how many there were
+		board->fields[row][col].fish = 0;                  // take them away
+		return fish;
+	}
+
+	void board_remove_floe(Board *board, int row, int col)
+	{
+		if (!board_is_inside(board, row, col))
+			return;
+		board->fields[row][col].fish = 0;
+		board->fields[row][col].player = 0;                // "00" = no ice floe
+	}
 	return;
 }
