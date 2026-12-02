@@ -17,12 +17,13 @@ int main(void)
         printf("Not enough memory.\n");
         return 1;
     }
-
     clear_screen();
     display_board(game.board);
         run_placement_phase(&game);
 
-    printf("All penguins are placed!\n");
+        run_movement_phase(&game);
+
+    printf("Game over!\n");
     for (int i = 0; i < game.num_players; i++)
         printf("%s: %d point(s)\n", game.players[i].name, game.players[i].score); 
 

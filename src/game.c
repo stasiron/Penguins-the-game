@@ -84,3 +84,52 @@ void run_placement_phase(GameState *game)
 
     game->phase = PHASE_MOVEMENT;
 }
+int make_move(GameState *game, int from_row, int from_col, int to_row, int to_col)
+{
+    Player *player = &game->players[game->current_player];
+
+    if (board_get_player(game->board, from_row, from_col) != player->id)
+        return 0;
+    if (!can_move_penguin(game->board, from_row, from_col, to_row, to_col))
+        return 0;
+
+    player_add_points(player, board_take_fish(game->board, to_row, to_col));
+    board_set_player(game->board, to_row, to_col, player->id);
+    board_remove_floe(game->board, from_row, from_col);
+    return 1;
+}
+
+void run_movement_phase(GameState *game)
+{
+    while (!is_game_over(game->board))
+    {
+        Player *player = &game->players[game->current_player];
+        int from_row, from_col, to_row, to_col;
+
+        if (!player_has_move(game->board, player->id))
+        {
+            printf("%s (P%d) cannot move - turn skipped.\n", player->name, player->id);
+            next_player(game);
+            continue;
+        }
+
+        printf("%s (P%d), move a penguin. Score: %d\n", player->name, player->id, player->score);
+        printf("From - ");
+        if (!read_coordinates(&from_row, &from_col))
+            return;
+        printf("To - ");
+        if (!read_coordinates(&to_row, &to_col))
+            return;
+
+        if (make_move(game, from_row, from_col, to_row, to_col))
+        {
+            next_player(game);
+            clear_screen();
+            display_board(game->board);
+        }
+        else
+            printf("You can't make this move. Move your own penguin in a straight line over ice.\n");
+    }
+
+    game->phase = PHASE_GAME_OVER;
+}
