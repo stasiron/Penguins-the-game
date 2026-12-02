@@ -148,7 +148,9 @@ static void generate_ice(Board *board){
 				board->fields[i][j+add_c].fish=temp;
 			}
 		}//*/
-		
+		return;
+}
+
 	Board *board_create(int rows, int cols)
 	{
 		Board *board = malloc(sizeof(Board));
@@ -245,5 +247,3 @@ static void generate_ice(Board *board){
 		board->fields[row][col].fish = 0;
 		board->fields[row][col].player = 0;                // "00" = no ice floe
 	}
-	return;
-}
