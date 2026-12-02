@@ -148,5 +148,29 @@ int read_settings(Settings *settings)
 
     read_player_names(settings->names, settings->num_players);
     printf("Starting the game...\n");
+
+    return 1;
+}
+int read_int_in_range(const char *prompt, int min, int max)
+{
+    int value;
+
+    printf("%s", prompt);
+    while (scanf("%d", &value) != 1 || value < min || value > max)
+    {
+        if (feof(stdin))
+            return min;
+        clear_input_buffer();
+        printf("Please enter a number from %d to %d: ", min, max);
+    }
+    clear_input_buffer();
+    return value;
+}
+int read_coordinates(int *row, int *col)
+{
+    *row = read_int_in_range("Row: ", 1, 100) - 1;
+    *col = read_int_in_range("Column: ", 1, 100) - 1;
+    if (feof(stdin))
+        return 0;
     return 1;
 }
