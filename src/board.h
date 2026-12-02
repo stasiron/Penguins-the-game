@@ -12,7 +12,7 @@ typedef struct Board{
     Field **fields;
 }Board;
 
-Board *board_create(int row, int col);
+Board *board_create(int rows, int cols);
 void board_fill_random(Board *board); //fills board withrandom number of fishes, (for now random, later we will force to palce 1 fish * amount_of_players * amount_of_penguins)
 void board_free(Board *board); // frees memory -> to do
 int board_is_inside(const Board *board, int row, int col); // return 1 if a tile is inside a board, 0 if not
