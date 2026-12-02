@@ -1,26 +1,31 @@
 #include <stdio.h>
 #include "input.h"
-#include "board.h"
+#include "game.h"
+#include "player.h"
 #include "display.h"
 
 int main(void)
 {
     Settings settings;
+    GameState game;
 
     if (!read_settings(&settings))
         return 0;
 
-    Board *board = board_create(settings.rows, settings.cols);
-    if (board == NULL)
+    if (!game_init(&game, &settings))
     {
         printf("Not enough memory.\n");
         return 1;
     }
-    board_fill_random(board);
 
     clear_screen();
-    display_board(board);
+    display_board(game.board);
+        run_placement_phase(&game);
 
-    board_free(board);
+    printf("All penguins are placed!\n");
+    for (int i = 0; i < game.num_players; i++)
+        printf("%s: %d point(s)\n", game.players[i].name, game.players[i].score); 
+
+    game_free(&game);
     return 0;
 }
